@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { ChevronsLeftRight } from "lucide-react";
 import { SitePreview } from "./SitePreview";
 
-export function BeforeAfter({ before, after, business, accent }: { before: string; after: string; business: string; accent: string }) {
+export function BeforeAfter({ before, after, business }: { before: string; after: string; business: string }) {
   const [pos, setPos] = useState(50);
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef(false);
@@ -16,7 +16,7 @@ export function BeforeAfter({ before, after, business, accent }: { before: strin
   return (
     <div
       ref={ref}
-      className="relative select-none overflow-hidden rounded-2xl border border-line bg-white shadow-[0_20px_60px_-30px_rgba(15,23,42,.35)]"
+      className="relative select-none overflow-hidden rounded-lg border border-line bg-white"
       onPointerDown={(e) => { drag.current = true; (e.target as Element).setPointerCapture?.(e.pointerId); move(e.clientX); }}
       onPointerMove={(e) => drag.current && move(e.clientX)}
       onPointerUp={() => (drag.current = false)}
@@ -31,22 +31,17 @@ export function BeforeAfter({ before, after, business, accent }: { before: strin
         if (e.key === "ArrowRight") setPos((p) => Math.min(98, p + 4));
       }}
     >
-      <div className="flex items-center gap-1.5 border-b border-line bg-slate-50 px-3 py-2">
-        <span className="size-2.5 rounded-full bg-slate-300" />
-        <span className="size-2.5 rounded-full bg-slate-300" />
-        <span className="size-2.5 rounded-full bg-slate-300" />
-        <span className="ml-3 text-xs text-slate-500">Captured at go-live: {business}</span>
-      </div>
+      <div className="border-b border-line px-4 py-2.5 text-[13px] text-muted">Captured at go-live: {business}</div>
       <div className="relative cursor-ew-resize">
         <SitePreview html={after} title={`${business}: new site`} height={720} />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
           <SitePreview html={before} title={`${business}: old site`} height={720} />
         </div>
-        <span className="absolute bottom-3 left-3 rounded-full bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">Before</span>
-        <span className="absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-[11px] font-medium text-white" style={{ background: accent }}>After</span>
-        <div className="absolute inset-y-0 w-0.5 bg-white shadow-[0_0_0_1px_rgba(15,23,42,.15)]" style={{ left: `${pos}%` }}>
-          <div className="absolute top-1/2 left-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-slate-900/10">
-            <ChevronsLeftRight className="size-4 text-slate-700" />
+        <span className="absolute bottom-3 left-3 rounded-md border border-line bg-white px-2 py-1 text-[13px] font-medium">Before</span>
+        <span className="absolute bottom-3 right-3 rounded-md border border-line bg-white px-2 py-1 text-[13px] font-medium">After</span>
+        <div className="absolute inset-y-0 w-px bg-ink" style={{ left: `${pos}%` }}>
+          <div className="absolute top-1/2 left-1/2 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-ink bg-white">
+            <ChevronsLeftRight className="size-4" />
           </div>
         </div>
       </div>

@@ -4,17 +4,15 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[.98]",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[13px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-ink text-white shadow-sm hover:bg-ink/90",
-        outline: "border border-line bg-white text-ink shadow-xs hover:bg-slate-50",
-        ghost: "text-slate-600 hover:bg-slate-100 hover:text-ink",
-        accent: "bg-indigo-600 text-white shadow-sm hover:bg-indigo-500",
-        subtle: "bg-slate-100 text-ink hover:bg-slate-200/70",
+        default: "bg-accent text-white hover:bg-accent-strong",
+        outline: "border border-line bg-white text-ink hover:bg-subtle",
+        ghost: "text-muted hover:bg-subtle hover:text-ink",
       },
-      size: { default: "h-9 px-4", sm: "h-8 px-3 text-[13px]", lg: "h-11 px-5", icon: "h-9 w-9" },
+      size: { default: "h-9 px-3.5", sm: "h-8 px-3", icon: "h-8 w-8" },
     },
     defaultVariants: { variant: "default", size: "default" },
   },

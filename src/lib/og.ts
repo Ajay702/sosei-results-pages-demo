@@ -13,84 +13,63 @@ export async function renderOgCard(site: ResultSite, brand: Brand): Promise<stri
   if (!g) throw new Error("Canvas is not available in this browser");
   try {
     await Promise.all([
-      document.fonts.load('600 64px "Inter Variable"'),
-      document.fonts.load('400 28px "Inter Variable"'),
+      document.fonts.load('600 64px "IBM Plex Sans"'),
+      document.fonts.load('500 26px "IBM Plex Sans"'),
+      document.fonts.load('400 28px "IBM Plex Sans"'),
     ]);
   } catch { /* falls back to system font */ }
-  const F = '"Inter Variable", Inter, system-ui, sans-serif';
+  const F = '"IBM Plex Sans", system-ui, sans-serif';
+  const MUTED = "#6c6b66", LINE = "#e4e3de", OLD = "#cfcdc6";
+  const L = 72, R = W - 72;
 
-  // background
+  // flat background with a hairline frame
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
-  const grad = g.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, brand.accentSoft); grad.addColorStop(1, "#ffffff");
-  g.fillStyle = grad; g.fillRect(0, 0, W, H);
-  g.fillStyle = brand.accent; g.fillRect(0, 0, W, 10);
+  g.strokeStyle = LINE; g.lineWidth = 2; g.strokeRect(1, 1, W - 2, H - 2);
 
-  // brand pill
-  g.font = `600 22px ${F}`;
-  const pill = `${brand.name} · ${brand.tagline}`;
-  const pw = g.measureText(pill).width + 40;
-  roundRect(g, 64, 56, pw, 44, 22); g.fillStyle = "#fff"; g.fill();
-  g.strokeStyle = "rgba(15,23,42,.08)"; g.lineWidth = 2; g.stroke();
-  g.fillStyle = brand.ink; g.fillText(pill, 84, 86);
+  // brand line
+  g.font = `500 24px ${F}`; g.fillStyle = MUTED;
+  g.fillText(`${brand.name} · ${brand.tagline}`, L, 92);
 
   // title
-  g.fillStyle = brand.ink; g.font = `650 64px ${F}`;
-  const lines = wrap(g, site.business, 64, 190, 640, 72, 2);
-  g.font = `400 28px ${F}`; g.fillStyle = "#475569";
-  g.fillText(`${site.industry} · ${site.city} · live since ${new Date(site.capturedAt).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`, 64, 190 + (lines - 1) * 72 + 58);
+  g.fillStyle = brand.ink; g.font = `600 64px ${F}`;
+  const lines = wrap(g, site.business, L, 190, 640, 72, 2);
+  g.font = `400 28px ${F}`; g.fillStyle = MUTED;
+  g.fillText(`${site.industry} · ${site.city} · live since ${new Date(site.capturedAt).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`, L, 190 + (lines - 1) * 72 + 56);
 
-  // score rows
+  // score rows, separated by hairlines
   const rows: [string, number, number][] = [
     ["Google search", site.before.google, site.after.google],
     ["AI search", site.before.ai, site.after.ai],
   ];
+  const rowW = 620;
   rows.forEach(([label, b, a], i) => {
-    const y = 388 + i * 86;
-    roundRect(g, 64, y, 640, 76, 18); g.fillStyle = "#fff"; g.fill();
-    g.strokeStyle = "rgba(15,23,42,.07)"; g.stroke();
-    g.fillStyle = "#334155"; g.font = `500 26px ${F}`; g.fillText(label, 92, y + 48);
-    g.font = `600 30px ${F}`; g.fillStyle = "#94a3b8"; g.fillText(String(b), 400, y + 49);
-    g.fillStyle = "#94a3b8"; g.fillText("→", 452, y + 49);
-    g.fillStyle = brand.ink; g.fillText(String(a), 502, y + 49);
-    const d = `+${a - b}`;
-    g.font = `600 22px ${F}`;
-    const dw = g.measureText(d).width + 28;
-    roundRect(g, 676 - dw, y + 20, dw, 36, 18); g.fillStyle = "#dcfce7"; g.fill();
-    g.fillStyle = "#15803d"; g.fillText(d, 690 - dw, y + 46);
+    const y = 380 + i * 72;
+    g.fillStyle = LINE; g.fillRect(L, y, rowW, 2);
+    g.fillStyle = brand.ink; g.font = `400 28px ${F}`; g.fillText(label, L, y + 46);
+    g.textAlign = "right";
+    g.font = `600 28px ${F}`; g.fillText(String(a), L + rowW - 110, y + 46);
+    g.font = `400 28px ${F}`; g.fillStyle = MUTED;
+    g.fillText(`${b}  →`, L + rowW - 170, y + 46);
+    g.fillText(`+${a - b}`, L + rowW, y + 46);
+    g.textAlign = "left";
   });
+  g.fillStyle = LINE; g.fillRect(L, 380 + rows.length * 72, rowW, 2);
 
-  // big dial
-  const cx = 960, cy = 330, r = 150;
-  g.lineCap = "round";
-  g.lineWidth = 26; g.strokeStyle = "rgba(15,23,42,.06)";
-  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-  g.strokeStyle = "#cbd5e1";
-  g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * site.before.overall) / 100); g.stroke();
-  g.lineWidth = 14; g.strokeStyle = brand.accent;
-  g.beginPath(); g.arc(cx, cy, r - 34, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * site.after.overall) / 100); g.stroke();
-  g.textAlign = "center";
-  g.fillStyle = brand.ink; g.font = `700 92px ${F}`; g.fillText(String(site.after.overall), cx, cy + 22);
-  g.font = `500 22px ${F}`; g.fillStyle = "#64748b"; g.fillText(`overall · was ${site.before.overall}`, cx, cy + 62);
-  g.textAlign = "left";
+  // overall score: one number and two bars
+  const bx = 800, bw = R - bx;
+  g.fillStyle = MUTED; g.font = `400 28px ${F}`; g.fillText("Overall score", bx, 244);
+  g.fillStyle = brand.ink; g.font = `600 140px ${F}`; g.fillText(String(site.after.overall), bx - 6, 386);
+  g.fillStyle = MUTED; g.font = `400 28px ${F}`; g.fillText(`was ${site.before.overall}`, bx, 436);
+  g.fillStyle = "#f3f2ee"; g.fillRect(bx, 470, bw, 10); g.fillRect(bx, 494, bw, 10);
+  g.fillStyle = OLD; g.fillRect(bx, 470, (bw * site.before.overall) / 100, 10);
+  g.fillStyle = brand.accent; g.fillRect(bx, 494, (bw * site.after.overall) / 100, 10);
 
   // footer
-  g.font = `500 22px ${F}`; g.fillStyle = "#64748b";
-  g.fillText(`${brand.origin.replace("https://", "")}${brand.basePath}/${site.slug}`, 64, 590);
-  g.textAlign = "right"; g.fillStyle = brand.ink; g.font = `600 22px ${F}`;
-  g.fillText(brand.credit, W - 64, 590); g.textAlign = "left";
+  g.font = `400 22px ${F}`; g.fillStyle = MUTED;
+  g.fillText(`${brand.origin.replace("https://", "")}${brand.basePath}/${site.slug}`, L, 578);
+  g.textAlign = "right"; g.fillText(brand.credit, R, 578); g.textAlign = "left";
 
   return c.toDataURL("image/png");
-}
-
-function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  g.beginPath();
-  g.moveTo(x + r, y);
-  g.arcTo(x + w, y, x + w, y + h, r);
-  g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r);
-  g.arcTo(x, y, x + w, y, r);
-  g.closePath();
 }
 
 function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number, maxLines: number): number {

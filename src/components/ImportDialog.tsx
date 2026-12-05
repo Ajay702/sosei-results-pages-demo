@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, FileUp, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { slugify } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog";
-import { Input, Label, Textarea } from "./ui/input";
+import { fieldBase, Input, Label, Textarea } from "./ui/input";
 
 const INDUSTRIES = ["Hospitality", "Trades", "Health", "Retail", "Professional services", "Beauty", "Other"];
 
@@ -46,13 +46,13 @@ export function ImportDialog() {
         <Button variant="outline"><Upload />Import a capture</Button>
       </DialogTrigger>
       <DialogContent title="Import a go-live capture" description="Paste or upload the saved HTML of the old and the rebuilt site. Both are audited in your browser; nothing is uploaded.">
-        <form onSubmit={submit} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+        <form onSubmit={submit} className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
             <label><Label>Business name</Label><Input value={f.business} onChange={(e) => set("business")(e.target.value)} placeholder="e.g. Rowan Joinery" /></label>
             <label><Label>City</Label><Input value={f.city} onChange={(e) => set("city")(e.target.value)} placeholder="e.g. Leeds" /></label>
             <label>
               <Label>Industry</Label>
-              <select value={f.industry} onChange={(e) => set("industry")(e.target.value)} className="h-9 w-full rounded-lg border border-line bg-white px-3 text-sm">
+              <select value={f.industry} onChange={(e) => set("industry")(e.target.value)} className={`${fieldBase} h-9`}>
                 {INDUSTRIES.map((i) => <option key={i}>{i}</option>)}
               </select>
             </label>
@@ -62,16 +62,15 @@ export function ImportDialog() {
             <div key={k}>
               <Label hint={f[k] ? `${(f[k].length / 1024).toFixed(1)} KB` : undefined}>{k === "oldHtml" ? "Old site HTML" : "Rebuilt site HTML"}</Label>
               <Textarea aria-label={k} rows={4} value={f[k]} onChange={(e) => set(k)(e.target.value)} placeholder="<!doctype html>…" />
-              <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 text-xs text-indigo-600 hover:underline">
-                <FileUp className="size-3.5" />
+              <label className="mt-1.5 inline-flex cursor-pointer text-[13px] text-accent hover:underline">
                 <input type="file" accept=".html,.htm,text/html" className="hidden" onChange={(e) => readFile(k)(e.target.files?.[0])} />
                 Upload .html file
               </label>
             </div>
           ))}
-          {error && <div className="flex items-center gap-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"><AlertCircle className="size-4" />{error}</div>}
+          {error && <div role="alert" className="text-[13px] text-bad">{error}</div>}
           <div className="flex justify-end gap-2 pt-1">
-            <Button type="submit" variant="accent">Audit both & build page</Button>
+            <Button type="submit">Audit both & build page</Button>
           </div>
         </form>
       </DialogContent>

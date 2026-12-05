@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Code2 } from "lucide-react";
 import { readManagedHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
@@ -15,13 +14,11 @@ export function HeadInspector({ className }: { className?: string }) {
   }, []);
 
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-slate-800 bg-slate-950 text-slate-300", className)}>
-      <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-2.5 text-xs text-slate-400">
-        <Code2 className="size-3.5" /> document.head (live)
-      </div>
-      <pre className="overflow-auto p-4 font-mono text-[11px] leading-relaxed">
+    <div className={cn("overflow-hidden rounded-lg border border-line bg-canvas", className)}>
+      <div className="border-b border-line px-4 py-2 font-mono text-[13px] text-muted">document.head (live)</div>
+      <pre className="overflow-auto p-4 font-mono text-[12px] leading-relaxed text-muted">
         {tags.map((t, i) => (
-          <div key={i} className={cn("whitespace-pre-wrap break-all", t.includes('name="robots"') && (t.includes("noindex") ? "text-rose-300" : "text-emerald-300"))}>
+          <div key={i} className={cn("whitespace-pre-wrap break-all", t.includes('name="robots"') && (t.includes("noindex") ? "font-medium text-bad" : "font-medium text-ok"))}>
             {highlight(t)}
           </div>
         ))}
@@ -35,11 +32,11 @@ function highlight(t: string) {
     const body = t.replace(/^<script[^>]*>/, "").replace(/<\/script>$/, "");
     return (
       <>
-        <span className="text-sky-300">{'<script type="application/ld+json">'}</span>
+        <span className="text-ink">{'<script type="application/ld+json">'}</span>
         {"\n"}
-        <span className="text-amber-200/90">{body}</span>
+        <span>{body}</span>
         {"\n"}
-        <span className="text-sky-300">{"</script>"}</span>
+        <span className="text-ink">{"</script>"}</span>
       </>
     );
   }
